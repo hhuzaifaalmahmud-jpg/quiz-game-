@@ -31,19 +31,12 @@ h1{font-size:22px;margin:8px 0 4px;color:var(--accent)}
 label{display:block;font-size:14px;color:var(--muted);margin:12px 0 6px}
 input[type=text]{width:100%;box-sizing:border-box;font:inherit;font-size:16px;color:var(--text);background:transparent;border:2px solid var(--line);border-radius:10px;padding:10px}
 .chips{display:flex;gap:10px;flex-wrap:wrap}
-.sw{width:40px;height:40px;border-radius:50%;border:3px solid transparent;padding:0}
-.sw.on{border-color:var(--text)}
 .em{width:44px;height:44px;border-radius:10px;border:2px solid var(--line);background:transparent;font-size:22px;padding:0}
-.em.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 18%,transparent)}
 .chk{display:flex;align-items:center;gap:10px;font-size:16px;color:var(--text);margin:6px 0 4px}
 .chk input{width:20px;height:20px}
-details{margin-top:6px}
-summary{font-weight:600;padding:8px 0}
-ol{padding-left:20px;line-height:1.7;margin:6px 0}
 </style>
 <style>
 :root{--bg:#070b19;--card:#10182d;--text:#f4f6ff;--muted:#a7b0c8;--accent:#f5c84b;--ok:#35d39a;--bad:#ff637d;--line:#273454;color-scheme:dark}
-.unused-light{--bg:#f4f6fc;--card:#fff;--text:#172033;--muted:#667085;--accent:#b88712;--ok:#16834a;--bad:#d92d20;--line:#e4e7ec;color-scheme:light}
 :root[data-theme="dark"]{color-scheme:dark}
 body{min-height:100vh;background:radial-gradient(ellipse at 85% 0%,rgba(92,52,190,.25),transparent 34%),radial-gradient(ellipse at 0% 30%,rgba(20,91,190,.18),transparent 32%),var(--bg);color:var(--text)}
 .app{max-width:620px;padding:20px 16px 46px}
@@ -106,29 +99,6 @@ select,.field,input[type=text],input[type=number]{width:100%;box-sizing:border-b
       <label class="chk"><input type="checkbox" id="timerOn" checked> ⏱ প্রতি প্রশ্নে ১৫ সেকেন্ড সময়</label>
     </div>
 
-    <div class="card">
-      <details>
-        <summary>🎨 নাম, রং ও logo বদলাও</summary>
-        <label for="nm">app-এর নাম</label>
-        <input type="text" id="nm" maxlength="24" value="কুইজ গেম">
-        <label>রং</label>
-        <div class="chips" id="colors"></div>
-        <label>logo</label>
-        <div class="chips" id="logos"></div>
-      </details>
-    </div>
-
-    <div class="card">
-      <details>
-        <summary>📱 ফোনে app-এর মতো রাখো</summary>
-        <ol>
-          <li>এই page-টা Chrome browser-এ খোলো।</li>
-          <li>ওপরে ডান দিকের ⋮ (তিন ফোঁটা) চাপো।</li>
-          <li>“Add to Home screen” (হোম স্ক্রিনে যোগ করুন) চাপো।</li>
-          <li>নাম ঠিক করে “Add” চাপলেই হোম স্ক্রিনে আইকন আসবে।</li>
-        </ol>
-      </details>
-    </div>
   </div>
 
   <div class="card hide" id="play">
@@ -938,93 +908,13 @@ B.python=[
   {q:"print(len([1, 2, 3, 4])) কী ছাপে?", o:["3", "4", "5", "0"], ans:1},
   {q:"else-এর কাজ কখন চলে?", o:["if-এর শর্ত সত্য হলে", "if-এর শর্ত মিথ্যা হলে", "সবসময়", "কখনো না"], ans:1}
 ];
-var COLORS=["#f5c84b","#4f8cff","#9b6bff","#35d39a"];
-var LOGOS=["🧠","🕌","⭐","🎯"];
-var T=15, list=[], i=0, score=0, locked=false, tick=null, left=T, useTimer=true, lastCat="all";
+var list=[], locked=false, tick=null, lastCat="all";
 var $=function(id){return document.getElementById(id);};
-var cfg={name:"কুইজ গেম",color:COLORS[0],logo:LOGOS[0]};
 
-function save(){try{localStorage.setItem("quizcfg3",JSON.stringify(cfg));}catch(e){}}
-function loadCfg(){try{var s=localStorage.getItem("quizcfg3");if(s){var c=JSON.parse(s);cfg.name=c.name||cfg.name;cfg.color=c.color||cfg.color;cfg.logo=c.logo||cfg.logo;}}catch(e){}}
-function applyCfg(){
-  document.documentElement.style.setProperty("--accent",cfg.color);
-  $("title").textContent=cfg.logo+" "+cfg.name;
-  document.title=cfg.name;
-  $("nm").value=cfg.name;
-  Array.prototype.forEach.call($("colors").children,function(b){b.classList.toggle("on",b.dataset.v===cfg.color);});
-  Array.prototype.forEach.call($("logos").children,function(b){b.classList.toggle("on",b.dataset.v===cfg.logo);});
-}
-function buildCfgUI(){
-  COLORS.forEach(function(c){var b=document.createElement("button");b.className="sw";b.style.background=c;b.dataset.v=c;b.setAttribute("aria-label","রং");b.onclick=function(){cfg.color=c;save();applyCfg();};$("colors").appendChild(b);});
-  LOGOS.forEach(function(l){var b=document.createElement("button");b.className="em";b.textContent=l;b.dataset.v=l;b.onclick=function(){cfg.logo=l;save();applyCfg();};$("logos").appendChild(b);});
-  $("nm").oninput=function(){cfg.name=this.value.trim()||"কুইজ গেম";save();$("title").textContent=cfg.logo+" "+cfg.name;document.title=cfg.name;};
-}
 function shuffle(a){a=a.slice();for(var k=a.length-1;k>0;k--){var j=Math.floor(Math.random()*(k+1));var t=a[k];a[k]=a[j];a[j]=t;}return a;}
 function show(id){["lang","start","play","end"].forEach(function(x){$(x).classList.toggle("hide",x!==id);});}
-
-function begin(cat){
-  lastCat=cat;
-  useTimer=$("timerOn").checked;
-  var pool=cat==="all"?Object.keys(B).reduce(function(a,k){return a.concat(B[k]);},[]):B[cat];
-  if(cat==="all"&&LANG==="en")pool=pool.filter(function(x){return x.e;});
-  list=shuffle(pool).slice(0,8);
-  i=0;score=0;
-  show("play");
-  load();
-}
-function load(){
-  locked=false;
-  var d=list[i];
-  var opts=shuffle(d.o.map(function(t,k){return{t:(LANG==="en"&&d.e)?d.e[k+1]:t,c:k===d.ans,i:k};}));
-  $("cnt").textContent=L("qn")+" "+(i+1)+" / "+list.length;
-  $("q").textContent=(LANG==="en"&&d.e)?d.e[0]:d.q;
-  $("msg").textContent="";$("msg").dataset.k="";$("why").textContent="";
-  $("next").classList.add("hide");
-  var box=$("opts");box.innerHTML="";
-  opts.forEach(function(x){
-    var b=document.createElement("button");
-    b.className="opt";b.textContent=x.t;
-    b.onclick=function(){pick(b,x.c);};
-    b.dataset.c=x.c?"1":"0";b.dataset.i=x.i;
-    box.appendChild(b);
-  });
-  clearInterval(tick);
-  if(useTimer){
-    left=T;paint();
-    tick=setInterval(function(){left--;paint();if(left<=0){clearInterval(tick);timeout();}},1000);
-  }else{$("tm").textContent="";$("tbar").style.width="0";}
-}
-function paint(){$("tm").textContent="⏱ "+left+" "+L("sec");$("tbar").style.width=(left/T*100)+"%";}
-function reveal(){
-  var dx=list[i];$("why").textContent=dx.x?"💡 "+(LANG==="en"?dx.x[1]:dx.x[0]):"";
-  Array.prototype.forEach.call($("opts").children,function(b){if(b.dataset.c==="1")b.classList.add("ok");});
-  $("next").textContent=(i===list.length-1)?L("res"):L("next");
-  $("next").classList.remove("hide");
-}
-function pick(btn,ok){
-  if(locked)return;locked=true;clearInterval(tick);
-  if(ok){score++;btn.classList.add("ok");setMsg("ok");}
-  else{btn.classList.add("bad");setMsg("bad");}
-  reveal();
-}
-function timeout(){
-  if(locked)return;locked=true;
-  setMsg("to");
-  reveal();
-}
-function finish(){
-  show("end");
-  $("score").textContent=score+" / "+list.length;
-  var g=L("g3");
-  if(score===list.length)g=L("g1"),gKey="g1";
-  else if(score>=list.length*0.6)g=L("g2"),gKey="g2";
-  $("grade").textContent=g;
-}
 Object.keys(B).forEach(function(k){var b=document.createElement("button");b.className="btn";b.dataset.k=k;b.textContent=NAMES[k];b.onclick=function(){begin(k);};$("cats").appendChild(b);});
 var ab=document.createElement("button");ab.className="btn alt";ab.dataset.k="all";ab.textContent="🎲 সব মিলিয়ে (৮টি)";ab.onclick=function(){begin("all");};$("cats").appendChild(ab);
-$("next").onclick=function(){i++;if(i<list.length)load();else finish();};
-$("again").onclick=function(){begin(lastCat);};
-$("home").onclick=function(){show("start");};
 var EN={
 islam:["Which is the first pillar of Islam?|Shahada (Kalima)|Prayer|Fasting|Hajj","How many daily prayers are obligatory?|3|4|5|6","In which month did the Quran begin to be revealed?|Rajab|Ramadan|Muharram|Dhul Hijjah","In which city is the Kaaba?|Madinah|Jeddah|Makkah|Taif","Which is the first surah of the Quran?|Surah Baqarah|Surah Ikhlas|Surah Fatiha|Surah Nas","How many surahs are in the Quran?|110|114|120|99","How many verses are in Surah Ikhlas?|3|4|5|6","Which is the 9th month of the Hijri calendar?|Shaban|Ramadan|Shawwal|Rajab","How many pillars of Islam are there?|3|4|5|6","Who is the last prophet?|Isa (AS)|Musa (AS)|Ibrahim (AS)|Muhammad ﷺ","In which language was the Quran revealed?|Urdu|Persian|Arabic|Hebrew","Eid al-Fitr is on the first day of which month?|Ramadan|Shawwal|Dhul Hijjah|Muharram",
 "Which is the longest surah of the Quran?|Surah Baqarah|Surah Al Imran|Surah Nisa|Surah Maidah","Which surah is described as equal to one-third of the Quran?|Surah Ikhlas|Surah Falaq|Surah Nas|Surah Kafirun","In which month is Hajj performed?|Shawwal|Dhul Qadah|Dhul Hijjah|Muharram","How many paras (juz) are in the Quran?|25|30|36|40",
@@ -1459,7 +1349,34 @@ geo:[
 "অস্ট্রেলিয়ার রাজধানী ক্যানবেরা, সিডনি নয়।|Australia's capital is Canberra, not Sydney.",
 "সুয়েজ খাল ভূমধ্যসাগর ও লোহিত সাগরকে যুক্ত করেছে।|The Suez Canal links the Mediterranean Sea and the Red Sea."
 ]),
-math:Array(26).fill("").concat([
+math:[
+"১২-এর বর্গ: ১২×১২ = ১৪৪।|12 squared: 12 × 12 = 144.",
+"২৫% মানে চার ভাগের এক ভাগ: ১০০ ÷ ৪ = ২৫।|25% means one quarter: 100 ÷ 4 = 25.",
+"যেকোনো ত্রিভুজের তিন কোণ যোগ করলে ১৮০° হয়।|The three angles of any triangle add up to 180°.",
+"৯×৯ = ৮১, তাই ৮১-এর বর্গমূল ৯।|9 × 9 = 81, so the square root of 81 is 9.",
+"২ শুধু ১ ও ২ দিয়ে ভাগ যায়; এটি একমাত্র জোড় মৌলিক সংখ্যা।|2 is divisible only by 1 and 2; it is the only even prime.",
+"ব্যাস ব্যাসার্ধের দ্বিগুণ: ২×৭ = ১৪।|Diameter is twice the radius: 2 × 7 = 14.",
+"১৫+২০ = ৩৫, তারপর ৩৫+৭ = ৪২।|15 + 20 = 35, then 35 + 7 = 42.",
+"৭ বার ৮ যোগ করলে ৫৬ হয়।|Adding 8 seven times gives 56.",
+"৪×২৫ = ১০০, তাই ১০০÷৪ = ২৫।|4 × 25 = 100, so 100 ÷ 4 = 25.",
+"আয়তক্ষেত্রের ক্ষেত্রফল = দৈর্ঘ্য × প্রস্থ = ৬×৪ = ২৪।|Area of a rectangle = length × width = 6 × 4 = 24.",
+"২³ মানে ২×২×২ = ৮।|2³ means 2 × 2 × 2 = 8.",
+"১ ঘণ্টা = ৬০ মিনিট, আর ৬০×৬০ = ৩৬০০ সেকেন্ড।|1 hour = 60 minutes, and 60 × 60 = 3600 seconds.",
+"বর্গের ৪টি বাহু সমান: ৪×৫ = ২০।|A square has 4 equal sides: 4 × 5 = 20.",
+"০.৫ = ৫/১০ = ১/২।|0.5 = 5/10 = 1/2.",
+"৯³ মানে ৯×৯×৯ = ৭২৯।|9³ means 9 × 9 × 9 = 729.",
+"সূত্র n(n+1)/2: ১০×১১÷২ = ৫৫।|Using n(n+1)/2: 10 × 11 ÷ 2 = 55.",
+"৩×৬ = ১৮, তাই ১৮÷৩ = ৬।|3 × 6 = 18, so 18 ÷ 3 = 6.",
+"৩³ মানে ৩×৩×৩ = ২৭।|3³ means 3 × 3 × 3 = 27.",
+"ত্রিভুজের ক্ষেত্রফল = ½ × ভূমি × উচ্চতা = ½×১০×৬ = ৩০।|Area of a triangle = ½ × base × height = ½ × 10 × 6 = 30.",
+"১০% মানে দশ ভাগের এক ভাগ: ২০÷১০ = ২।|10% means one tenth: 20 ÷ 10 = 2.",
+"π হলো বৃত্তের পরিধি ও ব্যাসের অনুপাত, প্রায় ৩.১৪।|π is a circle's circumference divided by its diameter, about 3.14.",
+"‘সেন্টি’ মানে একশ ভাগের এক ভাগ, তাই ১ মিটারে ১০০ সেমি।|'Centi' means one hundredth, so 1 m has 100 cm.",
+"১ ডজন মানে ১২টি; আধা ডজন মানে ৬টি।|A dozen is 12; half a dozen is 6.",
+"৪×৪ = ১৬, তাই ১৬-এর বর্গমূল ৪।|4 × 4 = 16, so the square root of 16 is 4.",
+"৯৯-এর পরের সংখ্যা ১০০, যা তিন অঙ্কের।|The number after 99 is 100, which has three digits.",
+"৬০ মিনিটে ১ ঘণ্টা, তাই ৩০ মিনিট অর্ধেক ঘণ্টা।|60 minutes make 1 hour, so 30 minutes is half an hour.",
+].concat([
 "সংখ্যাকে নিজের সাথে গুণ করলে বর্গ হয়: ৫×৫=২৫।|A square is a number times itself: 5×5=25.",
 "১০০০কে ১০ দিয়ে ভাগ করলে ১০০ হয়।|1000 divided by 10 gives 100.",
 "৩÷৪=০.৭৫।|3 ÷ 4 = 0.75.",
@@ -1485,7 +1402,34 @@ math:Array(26).fill("").concat([
 "১৩ শুধু ১ ও নিজে দিয়ে ভাগ যায়, তাই মৌলিক সংখ্যা।|13 is divisible only by 1 and itself, so it is prime.",
 "যেকোনো চতুর্ভুজের চার কোণের সমষ্টি ৩৬০°।|The four angles of any quadrilateral add up to 360°."
 ]),
-body:Array(26).fill("").concat([
+body:[
+"প্রাপ্তবয়স্কের দেহে ২০৬টি হাড়; জন্মের সময় আরও বেশি থাকে, পরে কিছু জোড়া লাগে।|Adults have 206 bones; babies have more, and some fuse later.",
+"ত্বক পুরো দেহ ঢেকে রাখে এবং জীবাণু থেকে রক্ষা করে।|The skin covers the whole body and protects it from germs.",
+"হৃদপিণ্ডে ২টি অলিন্দ ও ২টি নিলয়, মোট ৪টি প্রকোষ্ঠ।|The heart has 2 atria and 2 ventricles, 4 chambers in all.",
+"কিডনি রক্ত থেকে বর্জ্য ছেঁকে প্রস্রাব তৈরি করে।|The kidneys filter waste out of the blood and make urine.",
+"ভিটামিন সি-এর অভাবে স্কার্ভি হয়, এতে মাড়ি থেকে রক্ত পড়ে।|Lack of vitamin C causes scurvy, which makes the gums bleed.",
+"মধ্যকর্ণের স্টেপিস (রেকাবি) দেহের সবচেয়ে ছোট হাড়।|The stapes in the middle ear is the smallest bone in the body.",
+"ফিমার বা উরুর হাড় দেহের সবচেয়ে লম্বা ও শক্তিশালী হাড়।|The femur, or thigh bone, is the longest and strongest bone.",
+"ABO পদ্ধতিতে রক্তের গ্রুপ ৪টি: A, B, AB ও O।|The ABO system has 4 groups: A, B, AB and O.",
+"মুখে চিবানো ও লালার এনজাইম দিয়ে হজম শুরু হয়।|Digestion starts in the mouth with chewing and enzymes in saliva.",
+"অগ্ন্যাশয়ের ইনসুলিন রক্তের শর্করা নিয়ন্ত্রণ করে।|Insulin from the pancreas controls blood sugar.",
+"আক্কেল দাঁতসহ পূর্ণবয়স্কের ৩২টি দাঁত।|Adults have 32 teeth, including the wisdom teeth.",
+"আইরিস চোখের মণি (পিউপিল) ছোট-বড় করে আলো নিয়ন্ত্রণ করে।|The iris widens or narrows the pupil to control the light.",
+"বিশ্রামে সাধারণত মিনিটে ৬০ থেকে ১০০ বার স্পন্দন হয়; গড় ধরা হয় প্রায় ৭২।|At rest the heart usually beats 60 to 100 times a minute, often averaged as 72.",
+"ভিটামিন এ চোখের জন্য জরুরি; অভাবে কম আলোতে দেখতে কষ্ট হয়।|Vitamin A is vital for the eyes; without it, seeing in dim light is hard.",
+"ফুসফুস বাতাস থেকে অক্সিজেন নেয় ও কার্বন ডাই-অক্সাইড বের করে।|The lungs take in oxygen from the air and release carbon dioxide.",
+"১২ জোড়া, অর্থাৎ মোট ২৪টি পাঁজর হৃদপিণ্ড ও ফুসফুসকে রক্ষা করে।|12 pairs, or 24 ribs, protect the heart and lungs.",
+"সেরিব্রাম চিন্তা, স্মৃতি ও ইচ্ছাকৃত নড়াচড়া নিয়ন্ত্রণ করে।|The cerebrum handles thinking, memory and voluntary movement.",
+"শ্বেত কণিকা জীবাণুর বিরুদ্ধে লড়াই করে।|White blood cells fight germs.",
+"কেটে গেলে প্লেটলেট জমা হয়ে রক্ত পড়া বন্ধ করতে সাহায্য করে।|When you get a cut, platelets gather and help stop the bleeding.",
+"যকৃৎ পিত্তরস তৈরি করে, আর পিত্তথলি তা জমা রাখে।|The liver makes bile and the gallbladder stores it.",
+"২৩ জোড়া, অর্থাৎ ৪৬টি ক্রোমোসোম।|There are 23 pairs, or 46 chromosomes.",
+"ভিটামিন ডি-এর অভাবে শিশুদের হাড় নরম ও বাঁকা হতে পারে।|Lack of vitamin D can make children's bones soft and bent.",
+"আয়োডিনের অভাবে থাইরয়েড গ্রন্থি ফুলে গলগণ্ড হয়।|Without enough iodine the thyroid swells, causing goiter.",
+"স্ফিগমোম্যানোমিটার দিয়ে রক্তচাপ মাপা হয়।|A sphygmomanometer measures blood pressure.",
+"থার্মোমিটার দিয়ে জ্বর বা দেহের তাপ মাপা হয়।|A thermometer measures fever and body temperature.",
+"রেটিনার আলো-সংবেদী কোষ ছবির সংকেত মস্তিষ্কে পাঠায়।|Light-sensitive cells in the retina send image signals to the brain.",
+].concat([
 "মানবদেহের প্রায় দুই-তৃতীয়াংশ পানি।|About two-thirds of the human body is water.",
 "ফুসফুসের ক্ষুদ্র বায়ুথলি (অ্যালভিওলাই)-তে গ্যাস বিনিময় হয়।|Gas exchange happens in the tiny air sacs (alveoli) of the lungs.",
 "দাঁতের এনামেল দেহের সবচেয়ে শক্ত অংশ।|Tooth enamel is the hardest substance in the body.",
@@ -1511,7 +1455,34 @@ body:Array(26).fill("").concat([
 "পাকস্থলীতে হাইড্রোক্লোরিক অ্যাসিড খাদ্য হজমে সাহায্য করে।|Hydrochloric acid in the stomach helps digest food.",
 "ক্ষুদ্রান্ত্রে খাদ্যের পুষ্টি রক্তে শোষিত হয়।|Nutrients from food are absorbed into the blood in the small intestine."
 ]),
-lit:Array(26).fill("").concat([
+lit:[
+"রবীন্দ্রনাথ ঠাকুরের ‘গীতাঞ্জলি’ গান ও কবিতার সংকলন।",
+"রবীন্দ্রনাথ ১৯১৩ সালে সাহিত্যে নোবেল পান; তিনি প্রথম এশীয় সাহিত্য নোবেলজয়ী।",
+"‘অগ্নিবীণা’ (১৯২২) কাজী নজরুল ইসলামের প্রথম কাব্যগ্রন্থ।",
+"‘পথের পাঁচালী’ বিভূতিভূষণের উপন্যাস; সত্যজিৎ রায় এটি নিয়ে চলচ্চিত্র বানান।",
+"‘কবর’ জসীম উদ্দীনের বিখ্যাত কবিতা, ‘রাখালী’ কাব্যে আছে।",
+"কাজী নজরুল ইসলাম বাংলাদেশের জাতীয় কবি।",
+"‘পদ্মা নদীর মাঝি’ (১৯৩৬) পদ্মাপাড়ের জেলেদের জীবন নিয়ে লেখা।",
+"‘আনন্দমঠ’ বঙ্কিমচন্দ্রের উপন্যাস; ‘বন্দে মাতরম’ গানটি এতে আছে।",
+"‘মেঘনাদবধ কাব্য’ (১৮৬১) অমিত্রাক্ষর ছন্দে লেখা মহাকাব্য।",
+"‘লালসালু’ (১৯৪৮) গ্রামের ধর্মব্যবসা নিয়ে সৈয়দ ওয়ালীউল্লাহর উপন্যাস।",
+"‘দেবদাস’ শরৎচন্দ্রের জনপ্রিয় উপন্যাস।",
+"‘রূপসী বাংলা’ জীবনানন্দ দাশের মৃত্যুর পরে প্রকাশিত হয়।",
+"‘মহাশ্মশান’ কায়কোবাদের মহাকাব্য, পানিপথের তৃতীয় যুদ্ধ নিয়ে।",
+"১৯০৭ সালে হরপ্রসাদ শাস্ত্রী নেপাল থেকে চর্যাপদ আবিষ্কার করেন।",
+"‘বিদ্রোহী’ কবিতার জন্য নজরুল ‘বিদ্রোহী কবি’ নামে পরিচিত।",
+"গানটির কথা আব্দুল গাফফার চৌধুরীর; বর্তমান সুর আলতাফ মাহমুদের।",
+"‘শেষের কবিতা’ নাম হলেও এটি রবীন্দ্রনাথের একটি উপন্যাস।",
+"‘কপালকুণ্ডলা’ (১৮৬৬) বঙ্কিমচন্দ্রের উপন্যাস।",
+"‘সঞ্চিতা’ নজরুলের; রবীন্দ্রনাথের সংকলনের নাম ‘সঞ্চয়িতা’।",
+"‘সোনালী কাবিন’ আল মাহমুদের বিখ্যাত কাব্যগ্রন্থ।",
+"‘নকশী কাঁথার মাঠ’ রূপাই ও সাজুর কাহিনি নিয়ে লেখা।",
+"‘আরণ্যক’ বন ও প্রকৃতি নিয়ে বিভূতিভূষণের উপন্যাস।",
+"‘শ্রীকৃষ্ণকীর্তন’ মধ্যযুগের বাংলা কাব্য, রচয়িতা বড়ু চন্ডীদাস।",
+"‘বিষাদ-সিন্ধু’ কারবালার ঘটনা অবলম্বনে লেখা; এতে কল্পনাও মেশানো আছে।",
+"‘অবরোধবাসিনী’-তে বেগম রোকেয়া নারীদের অবরোধ-জীবনের ঘটনা তুলে ধরেন।",
+"প্রকৃতিপ্রেমের কবিতার জন্য জীবনানন্দকে ‘রূপসী বাংলার কবি’ বলা হয়।",
+].concat([
 "‘গোরা’ রবীন্দ্রনাথ ঠাকুরের বিখ্যাত উপন্যাস।",
 "‘সুলতানার স্বপ্ন’ (১৯০৫) বেগম রোকেয়ার রচনা, নারীর স্বাধীনতার কল্পকাহিনি।",
 "জাহানারা ইমাম মুক্তিযুদ্ধের দিনগুলোর স্মৃতি লেখেন; তিনি ‘শহীদ জননী’ নামে পরিচিত।",
@@ -1537,7 +1508,34 @@ lit:Array(26).fill("").concat([
 "‘রাজসিংহ’ বঙ্কিমচন্দ্র চট্টোপাধ্যায়ের ঐতিহাসিক উপন্যাস।",
 "‘অসমাপ্ত আত্মজীবনী’ শেখ মুজিবুর রহমানের আত্মজীবনীমূলক গ্রন্থ।"
 ]),
-sports:Array(26).fill("").concat([
+sports:[
+"ক্রিকেটে প্রতি দলে ১১ জন খেলোয়াড় থাকে।|Each cricket team has 11 players.",
+"২০২২ ফাইনালে আর্জেন্টিনা ফ্রান্সকে হারিয়ে তৃতীয়বার বিশ্বকাপ জেতে।|Argentina beat France in the 2022 final to win their third World Cup.",
+"গ্রীষ্মকালীন অলিম্পিক সাধারণত ৪ বছর পরপর হয়।|The Summer Olympics are normally held every 4 years.",
+"প্রতি পক্ষে ১৬টি করে মোট ৩২টি ঘুঁটি।|Each side has 16 pieces, 32 in all.",
+"কাবাডি বাংলাদেশের জাতীয় খেলা, একে হা-ডু-ডুও বলা হয়।|Kabaddi, also called Ha-du-du, is the national game of Bangladesh.",
+"গোলরক্ষকসহ প্রতি দলে মাঠে ১১ জন থাকে।|Each team has 11 players on the pitch, including the goalkeeper.",
+"নো বল ও ওয়াইড বাদে ৬টি বৈধ বলে এক ওভার।|An over is 6 legal balls; no-balls and wides do not count.",
+"বাংলাদেশ ২০০০ সালে টেস্ট মর্যাদা পায় এবং ভারতের সঙ্গে প্রথম টেস্ট খেলে।|Bangladesh gained Test status in 2000 and played its first Test against India.",
+"ফিফা বিশ্বকাপ ৪ বছর পরপর হয়।|The FIFA World Cup is held every 4 years.",
+"২০১৮ সালে রাশিয়ার ফাইনালে ফ্রান্স ক্রোয়েশিয়াকে হারায়।|In 2018 in Russia, France beat Croatia in the final.",
+"৪টি গ্র্যান্ড স্ল্যাম: অস্ট্রেলিয়ান ওপেন, ফ্রেঞ্চ ওপেন, উইম্বলডন ও ইউএস ওপেন।|The 4 Grand Slams: Australian Open, French Open, Wimbledon and US Open.",
+"শাটলককের নিচে কর্ক আর ওপরে পালক বা প্লাস্টিক থাকে।|A shuttlecock has a cork base with feathers or plastic.",
+"২০২৪ গ্রীষ্মকালীন অলিম্পিক ফ্রান্সের প্যারিসে হয়।|The 2024 Summer Olympics were held in Paris, France.",
+"বাস্কেটবলে প্রতি দলের ৫ জন কোর্টে খেলে।|In basketball, each team has 5 players on court.",
+"কুইন সোজা ও কোনাকুনি দুই দিকেই যতদূর খুশি যেতে পারে, পথ খালি থাকলে।|The queen moves any distance straight or diagonally if the path is clear.",
+"২০২২ বিশ্বকাপ হয় কাতারে, মধ্যপ্রাচ্যে প্রথমবার।|The 2022 World Cup was in Qatar, the first in the Middle East.",
+"বল স্ট্যাম্পে লাগত কিন্তু ব্যাটারের পায়ে আটকালে শর্তসাপেক্ষে LBW আউট হয়।|LBW can be given when the pad stops a ball that would have hit the stumps, if the conditions are met.",
+"পিচের দৈর্ঘ্য ২২ গজ, প্রায় ২০ মিটার।|A pitch is 22 yards, about 20 metres.",
+"১৯৩০ সালে প্রথম বিশ্বকাপ আয়োজন ও জয় দুটোই করে উরুগুয়ে।|Uruguay both hosted and won the first World Cup in 1930.",
+"ব্রাজিল ৫ বার বিশ্বকাপ জিতেছে।|Brazil has won the World Cup 5 times.",
+"টেবিল টেনিসকে পিং পং-ও বলা হয়।|Table tennis is also called ping pong.",
+"৫টি রিং পৃথিবীর পাঁচটি অঞ্চলের ঐক্য বোঝায়।|The 5 rings stand for the union of five parts of the world.",
+"টি-টোয়েন্টিতে প্রতি দল সর্বোচ্চ ২০ ওভার খেলে।|In T20, each team bats for at most 20 overs.",
+"ওয়ানডেতে প্রতি দল সর্বোচ্চ ৫০ ওভার খেলে।|In ODIs, each team bats for at most 50 overs.",
+"পেনাল্টি স্পট গোললাইন থেকে ১২ গজ (প্রায় ১১ মিটার) দূরে।|The penalty spot is 12 yards (about 11 m) from the goal line.",
+"দাবার বোর্ডে ৮×৮ = ৬৪টি ঘর।|A chessboard has 8 × 8 = 64 squares.",
+].concat([
 "ফুটবল ম্যাচ ৯০ মিনিটের, ৪৫ মিনিটের দুই অর্ধ।|A football match lasts 90 minutes, in two halves of 45.",
 "কোনো রান না করে আউট হলে তাকে ডাক বলে।|Getting out without scoring any run is called a duck.",
 "একজন ব্যাটার ১০০ রান করলে সেঞ্চুরি হয়।|A batter scoring 100 runs makes a century.",
@@ -1563,7 +1561,34 @@ sports:Array(26).fill("").concat([
 "টেনিসে ‘লাভ’ মানে শূন্য পয়েন্ট।|In tennis, 'love' means zero points.",
 "মেরাথনের দূরত্ব প্রায় ৪২ কিলোমিটার (৪২.১৯৫ কিমি)।|A marathon is about 42 km (42.195 km)."
 ]),
-computer:Array(26).fill("").concat([
+computer:[
+"CPU (Central Processing Unit) কম্পিউটারের নির্দেশ ও হিসাব প্রক্রিয়া করে।|The CPU (Central Processing Unit) carries out instructions and calculations.",
+"বিদ্যুৎ বন্ধ হলে RAM-এর তথ্য মুছে যায়।|RAM loses its data when the power goes off.",
+"৮ বিটে ১ বাইট; বিট হলো ০ বা ১।|8 bits make 1 byte; a bit is a 0 or a 1.",
+"Ctrl+S চাপলে ফাইল সেভ (Save) হয়।|Ctrl+S saves the file.",
+"CPU সব কাজ পরিচালনা করে, তাই একে কম্পিউটারের মস্তিষ্ক বলা হয়।|The CPU runs the work, so it is called the brain of the computer.",
+"গুইডো ভ্যান রসাম Python তৈরি করেন; প্রথম প্রকাশ ১৯৯১ সালে।|Guido van Rossum created Python, first released in 1991.",
+"Ctrl+C বাছাই করা লেখা বা ফাইল কপি করে।|Ctrl+C copies the selected text or file.",
+"Ctrl+V কপি বা কাট করা জিনিস বসায়।|Ctrl+V pastes what was copied or cut.",
+"WWW হলো ইন্টারনেটে যুক্ত ওয়েবপেজের সমষ্টি।|The World Wide Web is the system of linked web pages on the internet.",
+"HTML ওয়েবপেজের কাঠামো তৈরি করে।|HTML builds the structure of a web page.",
+"পেন ড্রাইভে ফাইল জমা রেখে সহজে বহন করা যায়।|A pen drive stores files so you can carry them easily.",
+"কীবোর্ড দিয়ে কম্পিউটারে লেখা ও নির্দেশ দেওয়া হয়।|A keyboard sends text and commands into the computer.",
+"প্রিন্টার কম্পিউটারের তথ্য কাগজে বের করে দেয়।|A printer puts the computer's data on paper.",
+"কম্পিউটারের হিসাবে ১ KB = ১০২৪ বাইট (২-এর ঘাত ১০)।|In computing, 1 KB = 1024 bytes (2 to the power 10).",
+"অপারেটিং সিস্টেম হার্ডওয়্যার ও অন্য সফটওয়্যার পরিচালনা করে।|An operating system manages the hardware and other software.",
+"Android গুগলের অপারেটিং সিস্টেম, বেশির ভাগ স্মার্টফোনে চলে।|Android is Google's operating system, used on most smartphones.",
+"Chrome গুগলের তৈরি ওয়েব ব্রাউজার।|Chrome is a web browser made by Google.",
+"Word দিয়ে চিঠি, প্রবন্ধ ও ডকুমেন্ট লেখা হয়।|Word is used to write letters, essays and documents.",
+"Excel-এ ঘরে ঘরে তথ্য রেখে সূত্র দিয়ে হিসাব করা যায়।|Excel keeps data in cells and calculates with formulas.",
+"URL হলো ওয়েবসাইট বা পেজের ঠিকানা।|A URL is the address of a website or page.",
+"অ্যান্টিভাইরাস ক্ষতিকর প্রোগ্রাম খুঁজে সরাতে সাহায্য করে।|Antivirus software helps find and remove harmful programs.",
+"Wi-Fi তার ছাড়া রেডিও তরঙ্গে ডিভাইসকে নেটওয়ার্কে যুক্ত করে।|Wi-Fi connects devices to a network with radio waves, without cables.",
+"১ MB = ১০২৪ KB।|1 MB = 1024 KB.",
+"Ctrl+Z শেষ কাজটি বাতিল করে আগের অবস্থায় ফেরায়।|Ctrl+Z undoes your last action.",
+"Ctrl+P চাপলে প্রিন্টের জানালা খোলে।|Ctrl+P opens the print window.",
+"বড়-ছোট অক্ষর, সংখ্যা ও চিহ্ন মিশিয়ে লম্বা পাসওয়ার্ড দিন এবং গোপন রাখুন।|Use a long password mixing letters, numbers and symbols, and keep it secret.",
+].concat([
 "মনিটর কম্পিউটারের ফলাফল দেখায়, তাই আউটপুট ডিভাইস।|A monitor shows results, so it is an output device.",
 "মাউস দিয়ে কম্পিউটারে নির্দেশ দেওয়া হয়, তাই ইনপুট ডিভাইস।|A mouse gives commands to the computer, so it is an input device.",
 "ইমেইল ঠিকানায় @ চিহ্ন নাম ও ডোমেইনকে আলাদা করে।|The @ sign separates the name and domain in an email address.",
@@ -1589,7 +1614,34 @@ computer:Array(26).fill("").concat([
 "ZIP ফাইলকে ছোট করে একসঙ্গে রাখে ও পাঠানো সহজ করে।|A ZIP file compresses files together, making them easier to store and send.",
 "১ TB = ১০২৪ GB।|1 TB = 1024 GB."
 ]),
-python:Array(26).fill("").concat([
+python:[
+"print() বন্ধনীর ভেতরের লেখা বা মান স্ক্রিনে দেখায়।|print() shows the text or value inside the brackets on screen.",
+"input() ব্যবহারকারীর টাইপ করা লেখা প্রোগ্রামে নিয়ে আসে।|input() brings what the user types into the program.",
+"Python-এ গোনা শুরু হয় ০ থেকে, তাই প্রথম item-এর index ০।|Python counts from 0, so the first item has index 0.",
+"# দিয়ে শুরু করা অংশ কম্পিউটার চালায় না; এটি মানুষের পড়ার নোট।|Python ignores whatever follows #; it is a note for people.",
+"= দিয়ে মান রাখা হয়, আর == দিয়ে দুটি মান তুলনা করা হয়।|= stores a value, while == compares two values.",
+"for loop একটি তালিকা বা range ধরে একই কাজ বারবার করে।|A for loop repeats a task over a list or a range.",
+"x একটি ভেরিয়েবল, যার মধ্যে ৫ রাখা হয়েছে।|x is a variable that holds 5.",
+"শর্ত সত্য হলে if-এর কাজ, নাহলে else-এর কাজ চলে।|If the condition is True the if block runs, otherwise the else block.",
+"2 ও 3 সংখ্যা, তাই যোগ হয়ে 5 হয়।|2 and 3 are numbers, so they add up to 5.",
+"উদ্ধৃতি চিহ্নের ভেতরে থাকলে লেখা ধরা হয়, তাই পাশাপাশি জুড়ে 23 হয়।|Quoted values are text, so they are joined into 23.",
+"append() list-এর শেষে নতুন item যোগ করে।|append() adds a new item to the end of a list.",
+"len() বলে দেয় কয়টি item বা অক্ষর আছে।|len() tells how many items or characters there are.",
+"while loop শর্ত সত্য থাকা পর্যন্ত চলে, মিথ্যা হলে থামে।|A while loop runs while the condition is True and stops when it is False.",
+"range(3) ০ থেকে শুরু করে ৩-এর আগে থামে।|range(3) starts at 0 and stops before 3.",
+"int মানে integer বা পূর্ণসংখ্যা, যেমন 7 বা -2।|int means integer, a whole number such as 7 or -2.",
+"৫ সংখ্যাটি ৩-এর চেয়ে বড়, তাই ফল True।|5 is greater than 3, so the result is True.",
+"১০ থেকে ৩ বাদ দিলে ৭।|10 minus 3 is 7.",
+"% ভাগশেষ দেয়: ১০ কে ৩ দিয়ে ভাগ করলে ভাগশেষ ১।|% gives the remainder: 10 divided by 3 leaves 1.",
+"** মানে ঘাত: 2×2×2 = 8।|** means power: 2 × 2 × 2 = 8.",
+"str মানে string, অর্থাৎ উদ্ধৃতি চিহ্নের ভেতরের লেখা।|str means string, the text inside quotes.",
+"float দশমিক সংখ্যা রাখে, যেমন 3.5।|float holds decimal numbers such as 3.5.",
+"আগের if-এর শর্ত মিথ্যা হলে elif আরেকটি শর্ত দেখে।|If the earlier condition is False, elif checks another one.",
+"range(2) দুটি সংখ্যা দেয়: ০ ও ১।|range(2) gives two numbers: 0 and 1.",
+"list-টিতে ৩টি item আছে, তাই len() ৩ দেয়।|The list has 3 items, so len() gives 3.",
+"সংখ্যা টাইপ করলেও input() সেটিকে লেখা হিসেবে দেয়।|Even if you type a number, input() returns it as text.",
+"not উল্টে দেয়: True হয়ে যায় False।|not reverses the value: True becomes False.",
+].concat([
 "নেগেটিভ ইনডেক্স -১ লিস্টের শেষ আইটেম দেয়।|Negative index -1 gives the last item of a list.",
 "break লিখলে লুপ সঙ্গে সঙ্গে বন্ধ হয়।|The break keyword ends a loop immediately.",
 "স্ট্রিংকে সংখ্যা দিয়ে গুণ করলে সেটি বারবার লেখা হয়।|Multiplying a string by a number repeats it.",
@@ -1721,21 +1773,19 @@ eng:[
 ]
 };
 Object.keys(X).forEach(function(k){X[k].forEach(function(s,j){if(s&&B[k][j]){var p=s.split("|");B[k][j].x=[p[0],p[1]||p[0]];}});});
+// প্রশ্নের স্তর: e=সহজ, m=মাঝারি, h=কঠিন (ক্রম B-এর প্রশ্নের ক্রমের মতো)
+var LV={math:"emmmmeeeemmmmmhhemhmmeememeemmeeheheeeeehmmmmmhmhh",python:"eeeemeemeheemmmeehmmmmhmmmmmhehmmmmmhmhhmhheehhmmm",computer:"mmmeemeemmeeehmmemmhemhmmmeeemheemhmhhmmmhememhmhh"};
+Object.keys(LV).forEach(function(k){B[k].forEach(function(x,j){x.lv=LV[k][j];});});
 var LANG="bn";
 var NAMES_EN={islam:"🕌 Islamic",eng:"🔤 Learn English",gen:"🌍 General Knowledge",seerah:"🌙 Seerah",nabi:"📖 Prophets",arabic:"🔠 Arabic Language",history:"📜 History",sci:"🔬 Science",geo:"🗺️ Geography",math:"➕ Math",lit:"📚 Bengali Literature",body:"🫀 Human Body",sports:"⚽ Sports",computer:"💻 Computer",python:"🐍 Python"};
 var D={
-bn:{back:"← পিছনে",sub:"সঠিক উত্তরে ১ নম্বর",pick:"কোন বিষয়ে খেলবে?",timer:"⏱ প্রতি প্রশ্নে ১৫ সেকেন্ড সময়",set:"🎨 নাম, রং ও logo বদলাও",ph:"📱 ফোনে app-এর মতো রাখো",nm:"app-এর নাম",col:"রং",logo:"logo",steps:["এই page-টা Chrome browser-এ খোলো।","ওপরে ডান দিকের ⋮ (তিন ফোঁটা) চাপো।","“Add to Home screen” (হোম স্ক্রিনে যোগ করুন) চাপো।","নাম ঠিক করে “Add” চাপলেই হোম স্ক্রিনে আইকন আসবে।"],score:"তোমার নম্বর",again:"আবার খেলো",home:"বিষয় বদলাও",qn:"প্রশ্ন",sec:"সেকেন্ড",next:"পরের প্রশ্ন",res:"ফলাফল দেখো",ok:"✅ সঠিক!",bad:"❌ ভুল! সবুজ উত্তরটি সঠিক।",to:"⏰ সময় শেষ! সবুজ উত্তরটি সঠিক।",g1:"মাশাআল্লাহ! সবগুলো সঠিক! 🎉",g2:"ভালো করেছো! 👍",g3:"আরেকবার চেষ্টা করো, পারবে ইনশাআল্লাহ!",all:"🎲 সব মিলিয়ে (৮টি)"},
-en:{back:"← Back",sub:"1 mark for each correct answer",pick:"Choose a subject",timer:"⏱ 15 seconds per question",set:"🎨 Change name, color and logo",ph:"📱 Keep it like an app on your phone",nm:"App name",col:"Color",logo:"Logo",steps:["Open this page in Chrome browser.","Tap the ⋮ (three dots) at the top right.","Tap “Add to Home screen”.","Check the name and tap “Add”. The icon will appear on your home screen."],score:"Your score",again:"Play again",home:"Change subject",qn:"Question",sec:"seconds",next:"Next question",res:"See result",ok:"✅ Correct!",bad:"❌ Wrong! The green answer is correct.",to:"⏰ Time is up! The green answer is correct.",g1:"Excellent! All correct! 🎉",g2:"Well done! 👍",g3:"Try once more, you can do it!",all:"🎲 Mixed (8 questions)"}
+bn:{back:"← পিছনে",sub:"সঠিক উত্তরে ১ নম্বর",pick:"কোন বিষয়ে খেলবে?",timer:"⏱ প্রতি প্রশ্নে ১৫ সেকেন্ড সময়",score:"তোমার নম্বর",again:"আবার খেলো",home:"বিষয় বদলাও",qn:"প্রশ্ন",sec:"সেকেন্ড",next:"পরের প্রশ্ন",res:"ফলাফল দেখো",ok:"✅ সঠিক!",bad:"❌ ভুল! সবুজ উত্তরটি সঠিক।",to:"⏰ সময় শেষ! সবুজ উত্তরটি সঠিক।",g1:"মাশাআল্লাহ! সবগুলো সঠিক! 🎉",g2:"ভালো করেছো! 👍",g3:"আরেকবার চেষ্টা করো, পারবে ইনশাআল্লাহ!",all:"🎲 সব মিলিয়ে (৮টি)"},
+en:{back:"← Back",sub:"1 mark for each correct answer",pick:"Choose a subject",timer:"⏱ 15 seconds per question",score:"Your score",again:"Play again",home:"Change subject",qn:"Question",sec:"seconds",next:"Next question",res:"See result",ok:"✅ Correct!",bad:"❌ Wrong! The green answer is correct.",to:"⏰ Time is up! The green answer is correct.",g1:"Excellent! All correct! 🎉",g2:"Well done! 👍",g3:"Try once more, you can do it!",all:"🎲 Mixed (8 questions)"}
 };
 function L(k){return D[LANG][k];}
 function applyLang(){
   var q=function(s){return document.querySelector(s);},all=function(s){return document.querySelectorAll(s);};
   q(".sub").textContent=L("sub");
-  q("#start .card .q").textContent=L("pick");
-  q("label.chk").lastChild.textContent=" "+L("timer");
-  var sm=all("summary");sm[0].textContent=L("set");sm[1].textContent=L("ph");
-  var lb=all("#start label");lb[1].textContent=L("nm");lb[2].textContent=L("col");lb[3].textContent=L("logo");
-  var li=all("ol li");for(var k=0;k<li.length;k++)li[k].textContent=D[LANG].steps[k];
   q("#end p").textContent=L("score");
   $("again").textContent=L("again");$("home").textContent=L("home");
   $("langBtn").textContent="🌐 "+(LANG==="bn"?"English":"বাংলা");
@@ -1743,25 +1793,11 @@ function applyLang(){
   Array.prototype.forEach.call($("cats").children,function(b){b.textContent=b.dataset.k==="all"?L("all"):(LANG==="en"?NAMES_EN:NAMES)[b.dataset.k];});
 }
 Array.prototype.forEach.call(document.querySelectorAll("[data-l]"),function(b){b.onclick=function(){LANG=b.dataset.l;document.documentElement.lang=LANG;applyLang();$("langBtn").classList.remove("hide");show("start");};});
-var gKey="g3";
 function setMsg(k){$("msg").dataset.k=k;$("msg").textContent=L(k);}
-function relang(){
-  if(!$("play").classList.contains("hide")){
-    var d=list[i],e=LANG==="en"&&d.e;
-    $("cnt").textContent=L("qn")+" "+(i+1)+" / "+list.length;
-    $("q").textContent=e?d.e[0]:d.q;
-    Array.prototype.forEach.call($("opts").children,function(b){b.textContent=e?d.e[+b.dataset.i+1]:d.o[+b.dataset.i];});
-    if($("msg").dataset.k)$("msg").textContent=L($("msg").dataset.k);
-    var dw=list[i];$("why").textContent=(dw.x&&!$("next").classList.contains("hide"))?"💡 "+(LANG==="en"?dw.x[1]:dw.x[0]):"";
-    if(!$("next").classList.contains("hide"))$("next").textContent=(i===list.length-1)?L("res"):L("next");
-    if(useTimer&&!locked)paint();
-  }
-  if(!$("end").classList.contains("hide"))$("grade").textContent=L(gKey);
-}
 $("langBtn").onclick=function(){LANG=LANG==="bn"?"en":"bn";document.documentElement.lang=LANG;applyLang();relang();};
 $("backPlay").onclick=function(){clearInterval(tick);show("start");};
 $("backStart").onclick=function(){$("langBtn").classList.add("hide");show("lang");};
-buildCfgUI();loadCfg();applyCfg();applyLang();show("lang");
+applyLang();show("lang");
 </script>
 <script>
 (function(){
@@ -1782,14 +1818,19 @@ var seq={ok:[[660,.1],[880,.14]],bad:[[220,.15],[150,.22]],tick:[[900,.05]],tap:
 seq.forEach(function(n){var o=ac.createOscillator(),g=ac.createGain();o.type="sine";o.frequency.value=n[0];g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.12,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+n[1]);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+n[1]+.02);t+=n[1]})}catch(e){}}
 function rng(s){return function(){s|=0;s=s+0x6D2B79F5|0;var t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function seeded(a,sd){var r=rng(sd),b=a.slice();for(var k=b.length-1;k>0;k--){var j=Math.floor(r()*(k+1)),x=b[k];b[k]=b[j];b[j]=x}return b}
-function pool(cat){var p=cat==="all"?Object.keys(B).reduce(function(a,k){return a.concat(B[k])},[]):B[cat].slice();return LANG==="en"?p.filter(function(x){return x.e}):p}
+// চিহ্ন ছাড়া প্রশ্ন সব স্তরে থাকে; বাছাই করা প্রশ্ন কম পড়লে পরিসর বাড়ে
+var SETS={easy:["e","em"],medium:["em"],hard:["mh"],expert:["h","mh"]};
+function byLevel(p){var need=(S.count==="custom"?parseInt(S.custom,10)||10:parseInt(S.count,10))*(S.mode==="battle"?2:1),sets=SETS[S.diff]||[];
+ for(var k=0;k<sets.length;k++){var f=p.filter(function(x){return !x.lv||sets[k].indexOf(x.lv)>=0});if(f.length>=need)return f}return p}
+function allPool(cat){var p=cat==="all"?Object.keys(B).reduce(function(a,k){return a.concat(B[k])},[]):B[cat].slice();return LANG==="en"?p.filter(function(x){return x.e}):p}
+function pool(cat){return byLevel(allPool(cat))}
 function cnum(n){var c=S.count==="custom"?parseInt(S.custom,10)||10:parseInt(S.count,10);return Math.max(1,Math.min(c,n))}
 function note(t){$("qnote").textContent=t||""}
 window.show=function(id){["lang","start","play","end","stats"].forEach(function(x){$(x).classList.toggle("hide",x!==id)});if(id==="stats")showStats();window.scrollTo(0,0)};
 window.begin=function(cat){
  var p=pool(cat);if(!p.length){note(tr("এই ভাষায় এই বিষয়ে প্রশ্ন নেই।","No questions in this language for this subject."));return}
  note("");var m=S.mode,d=new Date(),dk=d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate(),L;
- if(m==="daily")L=seeded(pool("all"),dk).slice(0,10);
+ if(m==="daily")L=seeded(allPool("all"),dk).slice(0,10);
  else if(m==="time"||m==="endless")L=shuffle(p);
  else if(m==="battle")L=shuffle(p).slice(0,Math.min(p.length,cnum(p.length)*2));
  else L=shuffle(p).slice(0,cnum(p.length));
@@ -1850,7 +1891,7 @@ function inject(){
  c.innerHTML='<p class="q" id="hMode"></p><div class="feature-grid" id="modeGrid"></div><p class="muted" id="modeInfo"></p>'+
  '<label id="lDiff" for="selDiff"></label><select id="selDiff"></select>'+
  '<label id="lCount" for="selCount"></label><div style="display:flex;gap:8px"><select id="selCount"></select><input type="number" id="cust" min="1" max="200" class="field" style="width:90px"></div>'+
- '<div id="battleBox" class="hide"><label id="lP1" for="p1"></label><input type="text" id="p1" maxlength="14"><label id="lP2" for="p2"></label><input type="text" id="p2" maxlength="14"><p class="muted" id="onl"></p></div>'+
+ '<div id="battleBox" class="hide"><label id="lP1" for="p1"></label><input type="text" id="p1" maxlength="14"><label id="lP2" for="p2"></label><input type="text" id="p2" maxlength="14"></div>'+
  '<label class="chk"><input type="checkbox" id="sndOn"><span id="lSnd"></span></label><p class="muted" id="qnote"></p><button class="btn alt" id="statsBtn"></button>';
  st.insertBefore(c,first);
  MODES.forEach(function(m){var b=document.createElement("button");b.className="mode-btn";b.dataset.m=m[0];b.innerHTML="<i>"+m[1]+"</i><span></span>";b.onclick=function(){S.mode=m[0];save();snd("tap");applyNew()};$("modeGrid").appendChild(b)});
@@ -1873,14 +1914,13 @@ function applyNew(){if(!$("modeCard"))return;
  $("hMode").textContent=tr("খেলার ধরন","Game Mode");
  [].forEach.call($("modeGrid").children,function(b){var m=MODES.filter(function(x){return x[0]===b.dataset.m})[0];b.lastChild.textContent=m[LANG==="en"?3:2];b.classList.toggle("on",S.mode===m[0])});
  var cm=MODES.filter(function(x){return x[0]===S.mode})[0];$("modeInfo").textContent=cm[LANG==="en"?5:4]+(S.mode==="time"?" · "+DIFF[S.diff].ta+tr(" সেকেন্ড"," s"):"");
- $("lDiff").textContent=tr("কঠিনতার স্তর","Difficulty");
+ $("lDiff").textContent=tr("কঠিনতার স্তর (প্রশ্ন বাছাই: গণিত, Python, কম্পিউটার)","Difficulty (question levels: Math, Python, Computer)");
  [].forEach.call($("selDiff").children,function(o){var d=DIFF[o.value];o.textContent=DN[o.value][LANG==="en"?1:0]+" · "+d.t+(LANG==="en"?"s":" সে.")+" · "+(d.ll.length?d.ll.length:"0")+tr(" লাইফলাইন"," lifelines")});
  $("lCount").textContent=tr("প্রশ্নের সংখ্যা","Number of questions");
  [].forEach.call($("selCount").children,function(o){o.textContent=o.value==="custom"?tr("কাস্টম","Custom"):o.value});
  $("cust").classList.toggle("hide",S.count!=="custom");
  $("battleBox").classList.toggle("hide",S.mode!=="battle");
  $("lP1").textContent=tr("খেলোয়াড় ১-এর নাম","Player 1 name");$("lP2").textContent=tr("খেলোয়াড় ২-এর নাম","Player 2 name");
- $("onl").textContent=tr("লোকাল ব্যাটল চালু আছে। অনলাইন ব্যাটল এখনো তৈরি হয়নি (ব্যাকএন্ড লাগবে)।","Local Battle works. Online Battle is not built yet (needs a backend).");
  $("lSnd").textContent=" "+tr("🔊 সাউন্ড","🔊 Sound");$("statsBtn").textContent="📊 "+tr("পরিসংখ্যান ও ইতিহাস","Statistics & History");
  if(!$("stats").classList.contains("hide"))showStats()}
 var _al=window.applyLang;window.applyLang=function(){_al();applyNew()};
@@ -1891,6 +1931,59 @@ window.relang=function(){if(!G)return;
 inject();applyNew();
 document.addEventListener("click",function(e){if(e.target&&e.target.classList&&e.target.classList.contains("btn"))snd("tap")});
 if("serviceWorker"in navigator&&/^https?:/.test(location.protocol)){navigator.serviceWorker.register("sw.js").catch(function(){})}
+})();
+</script>
+<style id="oneui">
+:root{--bg:#f1f2f5;--card:#fff;--text:#111318;--muted:#5f6672;--accent:#0a66d6;--on:#fff;--ok:#0f7a45;--bad:#c62f3f;--line:#e3e5ea;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#000;--card:#18191d;--text:#f5f6f8;--muted:#a4a9b3;--accent:#6aaeff;--on:#06121f;--ok:#4fd896;--bad:#ff7b88;--line:#2c2e34;color-scheme:dark}}
+body{background:var(--bg)}
+body h1{text-align:center;font-size:28px;margin:36px 0 4px}body #title:before{content:none}.sub{text-align:center}
+body .card,body .stat{background:var(--card);border:0;border-radius:26px;box-shadow:none}
+body .btn{background:var(--accent);color:var(--on);border-radius:28px;box-shadow:none;min-height:52px}
+body .btn.alt{background:var(--card);color:var(--text);border:0}
+body .card .btn.alt,body #setup>.btn.alt,body #settings>.btn.alt{background:var(--bg)}
+body #setup>.btn.alt,body #settings>.btn.alt{background:var(--card)}
+body .opt{background:var(--bg);color:var(--text);border:2px solid transparent;border-radius:22px}
+body .opt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--card))}
+body .opt.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--card))}
+body .bar i{background:var(--accent)}
+body .feature-grid .mode-btn{background:var(--bg);color:var(--text);border:2px solid transparent;border-radius:20px;box-shadow:none;align-items:center;text-align:center}
+body .feature-grid .mode-btn.on{border-color:var(--accent)}
+body select,body input[type=text],body input[type=number]{background:var(--bg);color:var(--text);border:0;border-radius:16px;min-height:48px}
+body .tool-btn{background:var(--bg);border:0;min-height:40px}
+body #why{border:0;background:var(--bg);border-radius:18px;padding:0 12px}#why:not(:empty){padding:10px 12px!important}
+body #cats{background:var(--card);border-radius:26px;padding:4px 8px}
+body #cats .btn{background:transparent;color:var(--text);border:0;border-bottom:1px solid var(--line);border-radius:0;margin:0;text-align:left;font-weight:500}
+body #cats .btn:last-child{border-bottom:0}
+body .dock{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+body .em{background:var(--bg);border:0;border-radius:20px;width:100%!important;height:48px!important;float:none!important}
+#backStart{display:none}
+body #back1,body #back2,body #backPlay,body #sBack{width:auto;min-height:40px;padding:6px 16px!important;margin:0 0 10px!important}
+</style>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},cat="gen";
+function el(tag,id,cls,parent){var e=document.createElement(tag);if(id)e.id=id;if(cls)e.className=cls;if(parent)parent.appendChild(e);return e}
+var app=document.querySelector(".app"),start=$("start"),mode=$("modeCard");
+var timer=$("timerOn").parentNode,sound=$("sndOn").parentNode,old=timer.parentNode;
+var head=el("p","catTitle","muted");start.insertBefore(head,start.firstChild);start.insertBefore($("cats"),head.nextSibling);
+var gear=el("button","gear","btn alt",start);
+var setup=el("div","setup","hide",app),back1=el("button","back1","btn alt",setup),title=el("h2","setTitle","center",setup);
+setup.appendChild(mode);var go=el("button","go","btn dock",setup);
+var set=el("div","settings","hide",app),back2=el("button","back2","btn alt",set),card=el("div",null,"card",set);
+card.appendChild(timer);card.appendChild(sound);card.appendChild($("langBtn"));card.appendChild($("statsBtn"));old.remove();
+var base=window.show;
+window.show=function(id){setup.classList.toggle("hide",id!=="setup");set.classList.toggle("hide",id!=="settings");base(id);
+ document.querySelector(".sub").classList.toggle("hide",id!=="start"&&id!=="lang")};
+function texts(){var en=LANG==="en";head.textContent=en?"Choose a subject":"কোন বিষয়ে খেলবে?";gear.textContent=en?"⚙️ Settings":"⚙️ সেটিংস";
+ go.textContent=en?"Start":"শুরু করুন";back1.textContent=back2.textContent=L("back");
+ timer.lastChild.textContent=en?" ⏱ Question timer":" ⏱ প্রশ্নের টাইমার";
+ var b=$("cats").querySelector('[data-k="'+cat+'"]');title.textContent=b?b.textContent:""}
+var al=window.applyLang;window.applyLang=function(){al();texts()};
+[].forEach.call($("cats").children,function(b){b.onclick=function(){cat=b.dataset.k;$("qnote").textContent="";texts();show("setup")}});
+go.onclick=function(){begin(cat)};gear.onclick=function(){show("settings")};
+back1.onclick=back2.onclick=function(){show("start")};$("sBack").onclick=function(){show("settings")};
+texts();
 })();
 </script>
 </body>
